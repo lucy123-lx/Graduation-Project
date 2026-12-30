@@ -85,7 +85,7 @@ const renderInline = (item: TableActionItem) => {
  * - 前 max 个按钮直显，超出部分折叠到「更多」 Dropdown
  * - 支持二次确认 / 危险样式 / 图标 / 隐藏 / 禁用
  */
-const TableActions: React.FC<TableActionsProps> = ({ actions, max = 3 }) => {
+export const TableActions: React.FC<TableActionsProps> = ({ actions, max = 3 }) => {
   const visible = actions.filter((a) => !a.hidden);
   if (visible.length === 0) return null;
 
@@ -128,5 +128,4 @@ const TableActions: React.FC<TableActionsProps> = ({ actions, max = 3 }) => {
     </Space>
   );
 };
-
 export default TableActions;
