@@ -1,14 +1,8 @@
-export default function access(initialState: {
-  currentUser?: RuoYi.SysUserVo;
-  permissions?: string[];
-  roles?: string[];
-} | undefined) {
-  const { permissions, roles } = initialState ?? {};
-  const permSet = new Set(permissions || []);
-  const roleSet = new Set(roles || []);
+/** 免登录模式：默认放行全部菜单与权限 */
+export default function access() {
   return {
-    canAdmin: roleSet.has('admin'),
-    hasPermission: (perm: string) => permSet.has('*:*:*') || permSet.has(perm),
-    hasRole: (role: string) => roleSet.has('admin') || roleSet.has(role),
+    canAdmin: true,
+    hasPermission: (_perm: string) => true,
+    hasRole: (_role: string) => true,
   };
 }

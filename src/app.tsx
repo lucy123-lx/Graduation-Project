@@ -1,11 +1,11 @@
 import { AvatarDropdown, AvatarName, Footer } from '@/components';
-import { getUserInfo, getRouters } from '@/services/ruoyi';
 import { convertRoutes } from '@/routes/utils';
+import { getFallbackRouterVos } from '@/routes/fallbackRouters';
 import { LinkOutlined } from '@ant-design/icons';
 import type { Settings as LayoutSettings } from '@ant-design/pro-components';
 import { SettingDrawer } from '@ant-design/pro-components';
 import type { RequestConfig, RunTimeLayoutConfig } from '@umijs/max';
-import { history, Link, Navigate } from '@umijs/max';
+import { Link, Navigate } from '@umijs/max';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import React from 'react';
@@ -15,33 +15,12 @@ import { errorConfig } from './requestErrorConfig';
 dayjs.extend(relativeTime);
 
 const isDev = process.env.NODE_ENV === 'development';
-const loginPath = '/user/login';
 
 /**
- * 动态路由缓存 - render 阶段预取，patchClientRoutes 阶段同步注入
+ * 免登录模式：直接使用内置菜单生成动态路由，无需后端 /system/menu/getRouters。
+ * patchClientRoutes 阶段同步注入，打开页面即可看到首页与完整侧边栏。
  */
-let dynamicRoutesCache: any[] = [];
-
-/**
- * render 钩子 - 在 React 渲染之前先获取动态路由
- */
-export function render(oldRender: () => void) {
-  const token = localStorage.getItem('Access-Token');
-  if (!token) {
-    oldRender();
-    return;
-  }
-  getRouters()
-    .then((res) => {
-      dynamicRoutesCache = convertRoutes(res.data || []);
-    })
-    .catch((e) => {
-      console.error('[render] 获取动态路由失败:', e);
-    })
-    .finally(() => {
-      oldRender();
-    });
-}
+const dynamicRoutesCache: any[] = convertRoutes(getFallbackRouterVos());
 
 /**
  * 把嵌套的动态路由扁平化为 react-router 顶层路由 (path 为绝对路径)
@@ -85,38 +64,15 @@ export async function getInitialState(): Promise<{
   permissions?: string[];
   roles?: string[];
   loading?: boolean;
-  fetchUserInfo?: () => Promise<RuoYi.UserInfo | undefined>;
 }> {
-  const fetchUserInfo = async () => {
-    try {
-      const token = localStorage.getItem('Access-Token');
-      if (!token) {
-        history.push(loginPath);
-        return undefined;
-      }
-      const res = await getUserInfo();
-      return res.data;
-    } catch (_error) {
-      history.push(loginPath);
-    }
-    return undefined;
-  };
-
-  const { location } = history;
-  if (location.pathname !== loginPath) {
-    const userInfo = await fetchUserInfo();
-    if (userInfo) {
-      return {
-        fetchUserInfo,
-        currentUser: userInfo.user,
-        permissions: userInfo.permissions,
-        roles: userInfo.roles,
-        settings: defaultSettings as Partial<LayoutSettings>,
-      };
-    }
-  }
   return {
-    fetchUserInfo,
+    currentUser: {
+      userId: 1,
+      userName: 'admin',
+      nickName: '管理员',
+    } as RuoYi.SysUserVo,
+    permissions: ['*:*:*'],
+    roles: ['admin'],
     settings: defaultSettings as Partial<LayoutSettings>,
   };
 }
@@ -137,13 +93,7 @@ export const layout: RunTimeLayoutConfig = ({
       content: initialState?.currentUser?.nickName,
     },
     footerRender: () => <Footer />,
-    onPageChange: () => {
-      const { location } = history;
-      const token = localStorage.getItem('Access-Token');
-      if (!token && location.pathname !== loginPath) {
-        history.push(loginPath);
-      }
-    },
+    onPageChange: () => {},
     menuDataRender: (menuData) => {
       if (!dynamicRoutesCache.length) return menuData;
       return [...menuData, ...dynamicRoutesCache];

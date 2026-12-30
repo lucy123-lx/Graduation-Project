@@ -1,10 +1,7 @@
 import type { RequestOptions } from '@@/plugin-request/request';
 import type { RequestConfig } from '@umijs/max';
-import { history } from '@umijs/max';
 import { message, notification } from 'antd';
 import { encryptRequest, decryptResponse } from '@/utils/crypto';
-
-const loginPath = '/user/login';
 
 /**
  * 客户端 ID
@@ -51,9 +48,6 @@ export const errorConfig: RequestConfig = {
         if (code === 401) {
           localStorage.removeItem('Access-Token');
           localStorage.removeItem('Refresh-Token');
-          if (history.location.pathname !== loginPath) {
-            history.push(loginPath);
-          }
           return;
         }
         message.error(msg || '请求失败');
@@ -62,9 +56,6 @@ export const errorConfig: RequestConfig = {
         if (status === 401) {
           localStorage.removeItem('Access-Token');
           localStorage.removeItem('Refresh-Token');
-          if (history.location.pathname !== loginPath) {
-            history.push(loginPath);
-          }
         } else if (status === 403) {
           notification.error({
             message: '禁止访问',
