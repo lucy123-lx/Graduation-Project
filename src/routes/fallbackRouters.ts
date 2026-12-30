@@ -27,6 +27,19 @@ const leaf = (
 export function getFallbackRouterVos(): RuoYi.RouterVo[] {
   return [
     {
+      name: '系统监测',
+      path: '/monitor',
+      hidden: false,
+      redirect: 'noRedirect',
+      component: 'Layout',
+      meta: meta('系统监控', 'monitor'),
+      children: [
+        leaf('online', '告警列表', 'monitor/online/index', 'online'),
+        leaf('job', '维修工单', 'monitor/job/index', 'job'),
+        leaf('server', '服务监控', 'monitor/server/index', 'server'),
+      ],
+    },
+    {
       name: '系统管理',
       path: '/system',
       hidden: false,
@@ -49,22 +62,7 @@ export function getFallbackRouterVos(): RuoYi.RouterVo[] {
        // leaf('tenantPackage', '租户套餐', 'system/tenantPackage/index', 'dict'),
       ],
     },
-    {
-      name: '系统监控',
-      path: '/monitor',
-      hidden: false,
-      redirect: 'noRedirect',
-      component: 'Layout',
-      meta: meta('系统监控', 'monitor'),
-      children: [
-        leaf('online', '在线用户', 'monitor/online/index', 'online'),
-        leaf('job', '定时任务', 'monitor/job/index', 'job'),
-        leaf('server', '服务监控', 'monitor/server/index', 'server'),
-        leaf('cache', '缓存监控', 'monitor/cache/index', 'cache'),
-        leaf('operlog', '操作日志', 'monitor/operlog/index', 'log'),
-        leaf('snailjob', 'SnailJob', 'monitor/snailjob/index', 'job'),
-      ],
-    },
+    
     {
       name: '开发工具',
       path: '/tool',

@@ -1,8 +1,8 @@
 export default [
   {
     path: '/index',
-    name: '首页',
-    icon: 'smile',
+    name: '监控面板',
+    icon: 'monitor', //在iconMap中找
     component: './Welcome',
   },
   {
