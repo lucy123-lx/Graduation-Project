@@ -4,6 +4,7 @@ import { mockUsers } from '@root/types/mockData.ts/SysUser';
 import { Button } from 'antd';
 import { TableActions } from '@/components/TableActions';
 import { DeleteOutlined , EditOutlined } from '@ant-design/icons';
+
 const columns: ProColumns<SysUser>[] = [
   { title: '用户名', dataIndex: 'userName' },
   { title: '部门', dataIndex: 'deptName' },
@@ -54,7 +55,7 @@ export default function UserPage() {
         rowKey="userId"
         columns={columns}
         toolBarRender={() => [
-          <Button key="add" type="primary" onClick={() => console.log('点击新增')}>
+          <Button key="add  " type="primary" onClick={() => console.log('点击新增')}>
             新增
           </Button>,
         ]}
@@ -66,6 +67,7 @@ export default function UserPage() {
             total: mockUsers.length,
           };
         }}
+        //查询按钮
         search={{ labelWidth: 80 }}
       />
     </PageContainer>
