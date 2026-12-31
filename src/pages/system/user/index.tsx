@@ -9,6 +9,7 @@ const columns: ProColumns<SysUser>[] = [
   { title: '用户名', dataIndex: 'userName' },
   { title: '部门', dataIndex: 'deptName' },
   { title: '手机号', dataIndex: 'phonenumber' },
+  {title:'权限', dataIndex:'roleIds', render:(_,record)=>record.roleIds?.join(',')},
   //后期使用字典
   { title: '状态', dataIndex: 'status', valueEnum: { '0': '正常', '1': '停用' } },
   { title: '创建时间', dataIndex: 'createTime', valueType: 'dateTime' },
@@ -34,12 +35,7 @@ const columns: ProColumns<SysUser>[] = [
             danger: true,
             confirm: { title: `确认删除用户 ${record.userName} 吗？` },
             onClick: () => console.log('删除用户', record.userId),
-          },
-          {
-            key: 'authRole',
-            label: '分配角色',
-            onClick: () => console.log('分配角色', record.userId),
-          },
+          }
         ]}
       />
     ),
